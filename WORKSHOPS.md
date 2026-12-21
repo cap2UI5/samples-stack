@@ -65,7 +65,7 @@ https://<prefix>.<domain>/sap/bc/z2ui5?app_start=Z2UI5_CL_CAPS_APP_003
 Use a dedicated sandbox space with Node 24 support, HANA Cloud and service
 entitlements. These commands create billable resources. Copy deployment/example.yml
 to deployment/space.local.yml and fill in the unique route prefix, CF domain
-and deployed workflow ID. Check the target space and available service plans.
+and deployed task and order workflow IDs. Check the target space and available service plans.
 Run from the root, waiting for each service to become ready before pushing.
 
 ```sh
@@ -152,3 +152,39 @@ The importer creates new records in one OData change set. Re-importing duplicate
 Click PDF. The report lists each visible task and its open or completed status.
 [The generator](srv/export.js) uses the built-in PDF font. Embed a font with the
 required glyphs before using other scripts.
+
+## Purchase approvals
+
+Use Node 22+, install dependencies and run `npm run start:assistant` with
+development mocks. Open [Orders](http://localhost:4004/rest/root/z2ui5?app_start=Z2UI5_CL_CAPS_APP_004)
+as alice. Filter open orders above EUR 10,000, open a row and look up its
+supplier. Try Suggest title before saving. Excel and PDF cover the current page.
+Request approval and approve the pending order. Refresh the
+[audit viewer](http://localhost:4004/rest/root/z2ui5?app_start=Z2UI5_CL_CAPS_APP_005)
+to see the last 50 agent outcomes and order decisions combined.
+
+![Audit viewer showing the order history](docs/audit.png)
+
+| Operation | Signed-in reader | Admin | Agent on behalf of an admin |
+| --- | --- | --- | --- |
+| Search, page, select | Yes | Yes | Yes |
+| Save, submit, approve, reject | No | Yes | Hand over to browser |
+| Export current page | Yes | Yes | Denied |
+| Read audit history | No | Yes | Use the admin UI |
+
+The assistant test calls MCP, resumes the returned draft in the same user's
+UI session and checks that only a human request changes the order. The
+sample permits one admin to request and decide. Enforce separation of duties
+and reconcile external workflow results before using this design in production.
+The demo records the decision in CAP and does not complete an external inbox task.
+
+### Deployment rehearsal
+
+Use workshops 005–008. Set `orders` in your local variables file to a workflow
+accepting orderID, supplier, item, amount and currency. Check the generated HDI
+tables for Orders and Decisions after `npm run build:hana`. Demo rows live
+under test/data and are excluded from the production build. Use a fresh database
+for each PostgreSQL test run. For Work Zone use the router URL from 007 with
+the app names above. Assign TaskAdmin only to reviewers. Confirm reader access,
+denied writes and audit access with separate test users. Verify the destination
+and instance ID against a sandbox process before allowing real orders.

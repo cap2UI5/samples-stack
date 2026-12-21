@@ -23,7 +23,7 @@ test("every sample starts against the mocks, and its view is well-formed XML", a
     const r = await P({ app });
     ok(r);
     assert.equal(messageBox(r), undefined, `${app}: the mock did not answer - ${messageBox(r)?.text}`);
-    assert.match(r.json.MODEL.SOURCE, /^the mock of /, `${app}: the screen says who answered`);
+    assert.match(r.json.MODEL.SOURCE, app.endsWith("_005") ? /^Tenant audit/ : /^the mock of /, `${app}: the screen says who answered`);
     const xml = slot(r, "MAIN");
     assert.ok(xml, `${app}: no MAIN view on the start`);
     assert.equal(wellFormed(xml), true, `${app}: ${wellFormed(xml)}`);

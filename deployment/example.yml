@@ -1,3 +1,4 @@
 prefix: replace-with-unique-host
 domain: cfapps.example.invalid
 workflow: replace-with-deployed-definition-id
+orders: replace-with-order-process-id

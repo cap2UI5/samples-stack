@@ -32,7 +32,8 @@
     "@cap-js/hana": "^3.2.0",
     "@cap-js/postgres": "^3.1.3",
     "@cap-js/sqlite": "^3",
-    "@cap2ui5/cds-plugin": "^0.8.0",
+    "@cap2ui5/agent": "^0.9.0",
+    "@cap2ui5/cds-plugin": "^0.9.0",
     "@sap-cloud-sdk/connectivity": "^4.10.0",
     "@sap-cloud-sdk/http-client": "^4.10.0",
     "@sap/cds": "^10",
@@ -57,7 +58,7 @@
     "import:tasks": "node scripts/import.mjs",
     "start:assistant": "cds-serve --with-mocks --profile assistant",
     "build:hana": "cds build --production",
-    "test:pg": "CDS_ENV=pg node --test --test-concurrency=1 test/tasks.test.mjs test/samples.test.mjs"
+    "test:pg": "CDS_ENV=pg node --test --test-concurrency=1 test/tasks.test.mjs test/samples.test.mjs test/purchase.test.mjs"
   },
   "cds": {
     "requires": {

@@ -2,9 +2,9 @@
   "xsappname": "cap2ui5-stack",
   "tenant-mode": "dedicated",
   "scopes": [
-    { "name": "$XSAPPNAME.admin", "description": "Manage tasks and invoke automation" }
+    { "name": "$XSAPPNAME.admin", "description": "Manage purchase orders and tasks and invoke automation" }
   ],
   "role-templates": [
-    { "name": "TaskAdmin", "description": "Manage tasks", "scope-references": ["$XSAPPNAME.admin"] }
+    { "name": "TaskAdmin", "description": "Manage purchase orders and tasks", "scope-references": ["$XSAPPNAME.admin"] }
   ]
 }
