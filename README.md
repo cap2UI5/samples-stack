@@ -1,5 +1,11 @@
 # cap2UI5 — samples-stack
 
+[![Tests](https://github.com/cap2UI5/samples-stack/actions/workflows/test.yml/badge.svg)](https://github.com/cap2UI5/samples-stack/actions/workflows/test.yml)
+
+[Try purchase approvals](WORKSHOPS.md#purchase-approvals) · [Watch the walkthrough](https://cap2ui5.github.io/orders.mp4)
+
+![Order detail with supplier lookup and approval controls](docs/detail.png)
+
 **Learn how cap2UI5 plays with the rest of your stack: an app that reads an
 OData service, an RFC app and a task manager with workflow, AI and reporting.**
 
@@ -22,6 +28,7 @@ The top of each sample's screen says which of the two answered.
 | Read an OData service — business partners from SAP S/4HANA, with `cds.ql` | [`Z2UI5_CL_CAPS_APP_001`](srv/apps/z2ui5_cl_caps_app_001.js) — [OData](#01--odata-read-an-odata-service) | `API_BUSINESS_PARTNER` of an S/4HANA system — or its sandbox on the SAP Business Accelerator Hub and an API key |
 | Call a function module — a BAPI — in an SAP system over RFC | [`Z2UI5_CL_CAPS_APP_002`](srv/apps/z2ui5_cl_caps_app_002.js) — [RFC](#02--rfc-call-a-function-module-in-an-sap-system) | an ABAP system reachable over RFC, a user allowed to read users, and an RFC connector |
 | Manage tasks, request approvals and export reports | [003 Tasks](srv/apps/z2ui5_cl_caps_app_003.js) · [Workshops 003–015](WORKSHOPS.md) | Local mocks or configured workflow and AI destinations |
+| Find and approve orders | [004 Purchasing](srv/apps/z2ui5_cl_caps_app_004.js) · [005 Audit](srv/apps/z2ui5_cl_caps_app_005.js) | Local mocks or supplier, workflow and AI destinations |
 
 ## Run it
 
