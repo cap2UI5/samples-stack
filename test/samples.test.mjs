@@ -110,3 +110,36 @@ test("002 RFC: the user list, a pattern, one user in full, a user that does not 
   assert.equal(slot(nobody, "POPUP"), undefined, "no popup for it");
   assert.equal(nobody.json.MODEL?.USER, undefined, "and the last user stays: the app changed nothing to push");
 });
+
+test("003 human edits a task, requests approval and exports both formats", async () => {
+  const app = "Z2UI5_CL_CAPS_APP_003";
+  let r = await P({ app });
+  async function act(event, model, args) {
+    r = await P({ app, event, model, args, id: r.id });
+    ok(r);
+    assert.equal(messageBox(r), undefined, JSON.stringify(messageBox(r)));
+    return r.json.MODEL;
+  }
+  assert.equal((await act("SUGGEST",{ TITLE:"invoices" })).TITLE,"Review invoices");
+  const [task] = (await act("CREATE")).ROWS;
+  assert.equal(task.TITLE, "Review invoices");
+  assert.equal((await act("COMPLETE",{},[task.ID])).ROWS[0].STATUS,"Done");
+  await act("SUBMIT",{},[task.ID]);
+  assert.ok(r.text.includes("mock-"+task.ID));
+  for (const format of ["PDF","EXCEL"]) {
+    await act(format);
+    assert.ok(r.text.includes(format==="PDF"?"tasks.pdf":"tasks.xlsx"));
+  }
+  assert.deepEqual((await act("REMOVE",{},[task.ID])).ROWS,[]);
+});
+
+test("006 the app forwards its user's roles to TaskService", async () => {
+  const app = "Z2UI5_CL_CAPS_APP_003";
+  const user = "bob";
+  const start = await P({ app, user });
+  ok(start);
+  const result = await P({ app, user, id:start.id, event:"CREATE", model:{ TITLE:"Denied" } });
+  assert.ok(messageBox(result) || result.status===403,result.text.slice(0,200));
+  const read = await P({ app });
+  assert.ok(!read.json.MODEL.ROWS.some(row=>row.TITLE==="Denied"));
+});
