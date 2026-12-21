@@ -52,6 +52,20 @@ process.env.cds_requires_API__BUSINESS__PARTNER_credentials = JSON.stringify({ u
 process.env.cds_requires_SAP__RFC_credentials = JSON.stringify(
   { ashost: "sap.example.com", sysnr: "00", client: "100", user: "RFC_CAP", passwd: "not-a-real-one" });
 
+const restCalls = [];
+const api = http.createServer(async (req,res) => {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  restCalls.push({url:req.url,headers:req.headers,body:JSON.parse(body)});
+  res.setHeader("Content-Type","application/json");
+  res.end(JSON.stringify(req.url.startsWith("/v1/") ? {id:"wf1"} : {choices:[{message:{content:"Draft task"}}]}));
+});
+await new Promise(resolve => api.listen(0,"127.0.0.1",resolve));
+after(()=>api.close());
+for (const name of ["Workflow","AIChat"]) {
+  process.env["cds_requires_"+name+"_credentials"] = JSON.stringify({url:"http://127.0.0.1:"+api.address().port});
+}
+
 const s = serve();
 const P = (o) => post(s.url, o);
 const ok = (r) => assert.equal(r.status, 200, r.text.slice(0, 500));
@@ -127,4 +141,23 @@ test("002 RFC: each BAPI reaches the connector with its parameters sorted by kin
   const nobody = await P({ app: APP, id: detail.id, event: "DETAIL", args: ["NOBODY"] });
   rfc.splice(0);
   assert.deepEqual(messageBox(nobody), { type: "error", text: "User NOBODY does not exist" });
+});
+
+test("010/011 remote REST contracts through the CAP client", async () => {
+  async function send(path,body) {
+    const r = await fetch(new URL("/odata/v4/task/"+path,s.url),{method:"POST",
+      headers:{Authorization:"Basic "+Buffer.from("alice:").toString("base64"),"Content-Type":"application/json"},
+      body:JSON.stringify(body)});
+    const result = await r.json();
+    assert.ok(r.ok,JSON.stringify(result));
+    return result;
+  }
+  const {ID} = await send("Tasks",{title:"Review"});
+  assert.equal((await send("submit",{id:ID})).value,"wf1");
+  assert.equal((await send("suggest",{title:"Review"})).value,"Draft task");
+  assert.equal(restCalls[0].url,"/v1/workflow-instances");
+  assert.deepEqual(restCalls[0].body.context,{taskId:ID,title:"Review"});
+  assert.match(restCalls[1].url,/^\/chat\/completions\?api-version=/);
+  assert.equal(restCalls[1].headers["ai-resource-group"],"default");
+  assert.equal(restCalls[1].body.messages[1].content,"Review");
 });

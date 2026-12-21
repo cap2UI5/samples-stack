@@ -30,7 +30,7 @@ export function serve() {
  * draft the previous response named. `model` is what the frontend sends back:
  * the bound values the user changed.
  */
-export async function post(url, { app, id = "", event = "", args = [], model = {} } = {}) {
+export async function post(url, { app, id = "", event = "", args = [], model = {}, user = "alice" } = {}) {
   const body = { value: { S_FRONT: {
     ID: id, APP: app, EVENT: event, T_EVENT_ARG: args,
     ORIGIN: "http://127.0.0.1", PATHNAME: "/rest/root/z2ui5",
@@ -40,7 +40,7 @@ export async function post(url, { app, id = "", event = "", args = [], model = {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Basic " + Buffer.from("alice:").toString("base64"),   // CAP's mocked user
+      Authorization: "Basic " + Buffer.from(user + ":").toString("base64"),   // CAP's mocked user
     },
     body: JSON.stringify(body),
   });

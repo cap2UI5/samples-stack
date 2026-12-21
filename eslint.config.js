@@ -12,7 +12,7 @@ const host = {
 
 export default [
   {
-    ignores: ["node_modules/**"],
+    ignores: ["**/node_modules/**", "gen/**"],
   },
   {
     files: ["**/*.{js,mjs,cjs}"],

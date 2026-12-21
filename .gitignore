@@ -9,3 +9,6 @@ package-lock.json
 .env
 .cdsrc-private.json
 default-env.json
+
+gen/
+deployment/*.local.yml

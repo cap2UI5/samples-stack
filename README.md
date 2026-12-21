@@ -1,7 +1,7 @@
 # cap2UI5 — samples-stack
 
 **Learn how cap2UI5 plays with the rest of your stack: an app that reads an
-OData service, and an app that calls a function module in an SAP system.**
+OData service, an RFC app and a task manager with workflow, AI and reporting.**
 
 A [cap2UI5](https://github.com/cap2UI5/cap2UI5) app is a CAP handler, so it
 reaches another system the way every CAP handler does — CAP's remote services:
@@ -21,6 +21,7 @@ The top of each sample's screen says which of the two answered.
 |---|---|---|
 | Read an OData service — business partners from SAP S/4HANA, with `cds.ql` | [`Z2UI5_CL_CAPS_APP_001`](srv/apps/z2ui5_cl_caps_app_001.js) — [OData](#01--odata-read-an-odata-service) | `API_BUSINESS_PARTNER` of an S/4HANA system — or its sandbox on the SAP Business Accelerator Hub and an API key |
 | Call a function module — a BAPI — in an SAP system over RFC | [`Z2UI5_CL_CAPS_APP_002`](srv/apps/z2ui5_cl_caps_app_002.js) — [RFC](#02--rfc-call-a-function-module-in-an-sap-system) | an ABAP system reachable over RFC, a user allowed to read users, and an RFC connector |
+| Manage tasks, request approvals and export reports | [003 Tasks](srv/apps/z2ui5_cl_caps_app_003.js) · [Workshops 003–015](WORKSHOPS.md) | Local mocks or configured workflow and AI destinations |
 
 ## Run it
 
@@ -35,7 +36,8 @@ same script serves a deployment. The log prints the address of every sample.
 Log in as `alice` with an empty password (CAP's mocked development user), then
 open
 <http://localhost:4004/sap/bc/z2ui5?app_start=Z2UI5_CL_CAPS_APP_001> or
-<http://localhost:4004/sap/bc/z2ui5?app_start=Z2UI5_CL_CAPS_APP_002>.
+<http://localhost:4004/sap/bc/z2ui5?app_start=Z2UI5_CL_CAPS_APP_002> or
+<http://localhost:4004/sap/bc/z2ui5?app_start=Z2UI5_CL_CAPS_APP_003>.
 
 The log shows what is mocked:
 

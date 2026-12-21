@@ -1,0 +1,23 @@
+---
+applications:
+  - name: stack-db
+    path: gen/db
+    no-route: true
+    health-check-type: process
+    services: [stack-hdi]
+  - name: stack-api
+    path: gen/srv
+    routes:
+      - route: ((prefix))-api.((domain))
+    instances: 2
+    env:
+      NODE_ENV: production
+      WORKFLOW_DEFINITION: ((workflow))
+    services: [stack-hdi, stack-auth, stack-dest]
+  - name: stack-router
+    path: deployment/router
+    routes:
+      - route: ((prefix)).((domain))
+    env:
+      destinations: '[{"name":"stack-api","url":"https://((prefix))-api.((domain))","forwardAuthToken":true}]'
+    services: [stack-auth]
