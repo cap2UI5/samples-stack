@@ -188,3 +188,19 @@ for each PostgreSQL test run. For Work Zone use the router URL from 007 with
 the app names above. Assign TaskAdmin only to reviewers. Confirm reader access,
 denied writes and audit access with separate test users. Verify the destination
 and instance ID against a sandbox process before allowing real orders.
+
+### Local deployment rehearsal
+
+Run `npm run test:deployment` for the production HANA build, binding graph,
+router and authentication profiles. Run `npm test` for local subscriptions
+and the purchasing workflow, including deletion of open orders by an admin.
+Use `mbt build` from the repository root to assemble the archive.
+
+The MTA targets a dedicated space with XSUAA. Configure the destinations
+listed in package.json, workflow definition IDs and a unique xsappname
+before deployment. Assign TaskAdmin through a role collection. In Build
+Work Zone create a URL tile for the router route followed by
+`/rest/root/z2ui5?app_start=Z2UI5_CL_CAPS_APP_004`. Verify ordinary and
+admin accounts separately. The optional ias profile checks CAP configuration
+only. A switch to IAS needs an identity service binding, router configuration
+and explicit role mapping. The dedicated MTA does not provision SaaS tenants.

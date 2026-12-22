@@ -53,6 +53,11 @@ defineApp("Z2UI5_CL_CAPS_APP_004", class {
         this.selected = this.item = this.amount = this.supplier = this.workflow = this.partner = "";
         this.status = "New";
       }
+      if (event === "DELETE") {
+        if (!this.selected) throw Error("Select an order first");
+        await srv.send("deleteOrder",{id:this.selected});
+        this.selected = this.item = this.amount = this.supplier = this.workflow = this.partner = this.status = "";
+      }
       if (event === "SAVE") {
         const id = await srv.send("saveOrder",{id:this.selected || null,item:this.item,supplier:this.supplier,amount:this.amount});
         await select(id);
@@ -89,32 +94,42 @@ defineApp("Z2UI5_CL_CAPS_APP_004", class {
     }
     this.detail = Boolean(this.status);
     const b = key=>client._bind(key);
-    const button = (text,event)=>`<Button text="${text}" press="${client._event(event)}"/>`;
+    const de = {
+      Search:"Suchen", "New order":"Neue Bestellung", Previous:"Zurück", Next:"Weiter",
+      "Page to Excel":"Excel-Export", "Page to PDF":"PDF-Export", "Look up supplier":"Lieferant suchen",
+      "Suggest title":"Titel vorschlagen", Save:"Speichern", "Request approval":"Freigabe anfordern",
+      Approve:"Genehmigen", Reject:"Ablehnen", "Delete open order":"Offene Bestellung löschen",
+      "Purchase orders":"Bestellungen", "Order workspace":"Bestellverwaltung", "Above EUR":"Über EUR",
+      "Open only":"Nur offene", Item:"Artikel", Supplier:"Lieferant", "Supplier ID":"Lieferantennummer",
+      "Amount in EUR":"Betrag in EUR", "Order details":"Bestelldetails", Orders:"Bestellungen", matches:"Treffer"
+    };
+    const label = key => cds.context?.locale?.startsWith("de") ? de[key] || key : key;
+    const button = (text,event)=>`<Button text="${label(text)}" press="${client._event(event)}"/>`;
     client.view_display(`<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" displayBlock="true">
-      <Shell><Page title="cap2UI5 - Purchase orders" showNavButton="${client.check_app_prev_stack()}" navButtonPress="${client._event_nav_app_leave()}">
+      <Shell><Page title="cap2UI5 - ${label("Purchase orders")}" showNavButton="${client.check_app_prev_stack()}" navButtonPress="${client._event_nav_app_leave()}">
       <VBox class="sapUiResponsiveContentPadding">
         <MessageStrip text="${b("source")}"/>
-        <Title text="Order workspace" class="sapUiSmallMarginTop"/>
-        <FlexBox wrap="Wrap" alignItems="Center"><Label text="Above EUR" class="sapUiTinyMarginEnd"/>
-          <Input width="9rem" value="${b("minimum")}"/><CheckBox text="Open only" selected="${b("openonly")}"/>
+        <Title text="${label("Order workspace")}" class="sapUiSmallMarginTop"/>
+        <FlexBox wrap="Wrap" alignItems="Center"><Label text="${label("Above EUR")}" class="sapUiTinyMarginEnd"/>
+          <Input width="9rem" value="${b("minimum")}"/><CheckBox text="${label("Open only")}" selected="${b("openonly")}"/>
           ${button("Search","SEARCH")}${button("New order","NEW")}</FlexBox>
-        <Table items="${b("rows")}" headerText="Orders · ${b("total")} matches">
-          <columns><Column><Text text="Item"/></Column><Column><Text text="Supplier"/></Column>
+        <Table items="${b("rows")}" headerText="${label("Orders")} · ${b("total")} ${label("matches")}">
+          <columns><Column><Text text="${label("Item")}"/></Column><Column><Text text="${label("Supplier")}"/></Column>
           <Column><Text text="EUR"/></Column><Column><Text text="Status"/></Column></columns>
           <items><ColumnListItem type="Navigation" press="${client._event({val:"DETAIL",arg:"${ID}"})}">
             <cells><Text text="{ITEM}"/><Text text="{SUPPLIER}"/><ObjectNumber number="{AMOUNT}"/><ObjectStatus text="{STATUS}"/></cells>
           </ColumnListItem></items></Table>
         <OverflowToolbar>${button("Previous","PREVIOUS")}${button("Next","NEXT")}<ToolbarSpacer/>
           ${button("Page to Excel","EXCEL")}${button("Page to PDF","PDF")}</OverflowToolbar>
-        <Panel headerText="Order details · ${b("status")}" visible="${b("detail")}">
-          <VBox><Label text="Item"/><Input value="${b("item")}" maxLength="100"/>
-          <Label text="Supplier ID"/><Input value="${b("supplier")}" maxLength="10"/><Text text="${b("partner")}"/>
-          <Label text="Amount in EUR"/><Input value="${b("amount")}"/><Text text="Workflow ${b("workflow")}"/>
+        <Panel headerText="${label("Order details")} · ${b("status")}" visible="${b("detail")}">
+          <VBox><Label text="${label("Item")}"/><Input value="${b("item")}" maxLength="100"/>
+          <Label text="${label("Supplier ID")}"/><Input value="${b("supplier")}" maxLength="10"/><Text text="${b("partner")}"/>
+          <Label text="${label("Amount in EUR")}"/><Input value="${b("amount")}"/><Text text="Workflow ${b("workflow")}"/>
           <FlexBox wrap="Wrap">${button("Look up supplier","LOOKUP")}${button("Suggest title","SUGGEST")}
-            ${button("Save","SAVE")}${button("Request approval","REQUEST")}
+            ${button("Save","SAVE")}${button("Delete open order","DELETE")}${button("Request approval","REQUEST")}
             ${button("Approve","APPROVE")}${button("Reject","REJECT")}</FlexBox></VBox>
         </Panel>
       </VBox></Page></Shell></mvc:View>`);
   }
 }, {agent:{ description:"Find purchase orders. Hand decisions to the user.",
-  events:{SAVE:"confirm",REQUEST:"confirm",APPROVE:"confirm",REJECT:"confirm",SUGGEST:"confirm",LOOKUP:"confirm",EXCEL:"forbidden",PDF:"forbidden"} } });
+  events:{DELETE:"forbidden",SAVE:"confirm",REQUEST:"confirm",APPROVE:"confirm",REJECT:"confirm",SUGGEST:"confirm",LOOKUP:"confirm",EXCEL:"forbidden",PDF:"forbidden"} } });

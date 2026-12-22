@@ -1,0 +1,58 @@
+_schema-version: "3.3"
+ID: cap2ui5-stack
+version: 0.1.0
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npm run test:deployment
+modules:
+  - name: stack-db
+    type: hdb
+    path: gen/db
+    requires:
+      - name: stack-hdi
+  - name: stack-api
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 2
+    properties:
+      NODE_ENV: production
+    provides:
+      - name: api
+        properties:
+          url: ${default-url}
+    requires:
+      - name: stack-hdi
+      - name: stack-auth
+      - name: stack-dest
+  - name: stack-router
+    type: approuter.nodejs
+    path: deployment/router
+    requires:
+      - name: stack-auth
+      - name: api
+        group: destinations
+        properties:
+          name: stack-api
+          url: ~{url}
+          forwardAuthToken: true
+resources:
+  - name: stack-hdi
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: stack-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: deployment/xs-security.json
+  - name: stack-dest
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite

@@ -18,6 +18,11 @@ export default class PurchasingService extends cds.ApplicationService {
       await cds.run(INSERT.into("stack.Orders").entries({ID,...row,status:"Open"}));
       return ID;
     });
+    this.on("deleteOrder", async req => {
+      const removed = await cds.run(cds.ql.DELETE.from("stack.Orders").where({ID:req.data.id,status:"Open"}));
+      if (!removed) return req.reject(409,"Choose an open order");
+      return true;
+    });
     this.on("requestApproval", async req => {
       const ID = req.data.id;
       const changed = await cds.run(UPDATE("stack.Orders").set({status:"Pending"}).where({ID,status:"Open"}));
