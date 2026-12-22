@@ -21,7 +21,9 @@ assert.equal(router.routes[0].authenticationType,"xsuaa");
 const security=JSON.parse(read(resources.find(r=>r.name==="stack-auth").parameters.path));
 assert.ok(security.scopes.some(s=>s.name==="$XSAPPNAME.admin"));
 for(const [profile,expected] of [["production","xsuaa"],["ias,production","ias"]]){
-  const kind=execFileSync("node_modules/.bin/cds",["env","get","requires.auth.kind","--profile",profile],{encoding:"utf8"}).trim();
+  const kind=execFileSync(process.execPath,["-e","process.stdout.write(require('@sap/cds').env.requires.auth.kind)"],{
+    encoding:"utf8",env:{...process.env,CDS_ENV:profile}
+  }).trim();
   assert.equal(kind,expected);
 }
 console.log("Production build, profiles, services and router checked locally");
