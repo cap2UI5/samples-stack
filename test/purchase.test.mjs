@@ -14,6 +14,10 @@ test("order detail, editing, search, workflow, decision, report and audit",async
   assert.equal((await act("NEXT")).ROWS.length,1);
   assert.equal((await act("SEARCH",{MINIMUM:"10000",OPENONLY:true})).TOTAL,3);
   await act("NEW");
+  const scratch=await act("SAVE",{ITEM:"Temporary",SUPPLIER:"1000000",AMOUNT:"22000"});
+  const removed=await act("DELETE");
+  assert.equal(removed.TOTAL,scratch.TOTAL-1);
+  await act("NEW");
   const order=await act("SAVE",{ITEM:"New order",SUPPLIER:"1000000",AMOUNT:"22000"});
   assert.equal(order.ROWS[0].ITEM,"New order");
   await act("DETAIL",{},[order.ROWS[0].ID]);
@@ -21,6 +25,9 @@ test("order detail, editing, search, workflow, decision, report and audit",async
   assert.equal((await act("SAVE",{ITEM:"Updated"})).ITEM,"Updated");
   assert.equal((await act("REQUEST")).STATUS,"Pending");
   assert.equal((await act("APPROVE")).STATUS,"Approved");
+  const refused=await post(s.url,{app,id:r.id,event:"DELETE"});
+  assert.ok(messageBox(refused));
+  r=refused;
   const again=await post(s.url,{app,id:r.id,event:"APPROVE"});
   assert.ok(messageBox(again));
   r=again;
