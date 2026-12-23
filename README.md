@@ -322,3 +322,15 @@ The tests play the frontend's part — one POST per roundtrip, as
 | 2️⃣ | **cap2UI5/samples-stack** — 📍 *you are here* | how cap2UI5 plays with your stack — OData services, function modules in SAP systems |
 
 The same idea for ABAP is [abap2UI5/samples-stack](https://github.com/abap2UI5/samples-stack).
+
+### Rehearse a release locally
+
+Run `npm install`, `npm run lint`, `npm test` and `npm run test:deployment`.
+The last command rebuilds the production model, checks the five HDI tables,
+matches the staged package to the project and checks both API instances,
+router authentication, CSRF, the TaskAdmin role and the destination binding.
+Use the [workshops](WORKSHOPS.md) to repeat the approval flow with mock users.
+The MTA uses a dedicated XSUAA tenant. A successful build does not verify
+tenant isolation, real destination credentials or an identity provider.
+For an approved test space, record the commit, service plans, the result of a
+denied approval, a successful approval and an audit read after a restart.

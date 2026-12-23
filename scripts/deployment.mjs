@@ -27,3 +27,30 @@ for(const [profile,expected] of [["production","xsuaa"],["ias,production","ias"]
   assert.equal(kind,expected);
 }
 console.log("Production build, profiles, services and router checked locally");
+
+// Validate generated HANA artifacts and the application that will be staged.
+const manifest=JSON.parse(read("package.json"));
+const deployed=JSON.parse(read(api.path+"/package.json"));
+assert.equal(api.properties.NODE_ENV,"production");
+assert.ok(api.parameters.instances>=2);
+for(const name of ["@cap-js/hana","@sap/xssec","@cap2ui5/cds-plugin","@cap2ui5/agent"]){
+  assert.ok(deployed.dependencies[name],name);
+  assert.equal(deployed.dependencies[name],manifest.dependencies[name],"Stale build: "+name);
+}
+const db=modules.find(m=>m.name==="stack-db");
+assert.equal(db.type,"hdb");
+assert.equal(db.requires[0].name,"stack-hdi");
+for(const table of ["cap2ui5.Drafts","cap2ui5.AgentLog","stack.Orders","stack.Decisions","stack.Tasks"])
+  assert.ok(read(db.path+"/src/gen/"+table+".hdbtable").includes("TABLE"),table);
+for(const [name,service,plan] of [
+  ["stack-auth","xsuaa","application"],["stack-hdi","hana","hdi-shared"],["stack-dest","destination","lite"]
+]){
+  const item=resources.find(r=>r.name===name);
+  assert.equal(item.parameters.service,service);
+  assert.equal(item.parameters["service-plan"],plan);
+}
+assert.equal(router.authenticationMethod,"route");
+assert.ok(router.routes.every(r=>r.authenticationType==="xsuaa" && r.csrfProtection===true));
+assert.equal(security["tenant-mode"],"dedicated");
+assert.ok(security["role-templates"].some(role=>role.name==="TaskAdmin" && role["scope-references"].includes("$XSAPPNAME.admin")));
+console.log("HDI tables, production dependencies, dedicated tenant and TaskAdmin role verified");
